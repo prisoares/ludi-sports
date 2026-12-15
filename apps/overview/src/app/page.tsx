@@ -82,7 +82,7 @@ export default function OverviewPage() {
                   <li>Perfil com troca de papel usuário ↔ parceiro</li>
                 </ul>
                 <p className="role-where">
-                  Código: <code>apps/mobile</code> · seed jogador abaixo
+                  Código: <code>apps/mobile</code> · vídeo demo abaixo
                 </p>
               </article>
 
@@ -207,46 +207,62 @@ export default function OverviewPage() {
             <p className="section-label">Experimentar</p>
             <h2 id="como-usar-title">Como ver e usar</h2>
             <p className="section-intro">
-              O vídeo abaixo é do <strong>parceiro</strong> (partner-web). A
-              visão do <strong>cliente</strong> vive no app Expo — ainda não
-              está no Try Live; use o seed jogador no monorepo local.
+              Dois demos curtos: <strong>cliente</strong> no Expo e{' '}
+              <strong>parceiro</strong> no partner-web. O Try Live atual sobe
+              API + partner-web; o Expo roda no monorepo local.
             </p>
 
-            <h3 className="subhead">Demo parceiro (vídeo)</h3>
-            <p className="section-intro tight">
-              ~26s: login → inbox → aceitar pedido → locais e quadras.
-            </p>
-            <div className="demo-stage">
-              <video
-                controls
-                playsInline
-                preload="metadata"
-                poster="/ludi-partner-demo-still.png"
-                aria-label="Demo do painel parceiro LUDI"
-              >
-                <source src="/ludi-partner-demo.mp4" type="video/mp4" />
-                Seu navegador não reproduz vídeo HTML5.
-              </video>
+            <div className="demo-pair">
+              <div>
+                <h3 className="subhead">Demo cliente (~8s)</h3>
+                <p className="section-intro tight">
+                  Login → Esportes → Planetball → solicitar → Histórico.
+                </p>
+                <div className="demo-stage">
+                  <video
+                    controls
+                    playsInline
+                    preload="metadata"
+                    poster="/ludi-client-demo-still.png"
+                    aria-label="Demo do app cliente LUDI"
+                  >
+                    <source src="/ludi-client-demo.mp4" type="video/mp4" />
+                    Seu navegador não reproduz vídeo HTML5.
+                  </video>
+                </div>
+              </div>
+
+              <div>
+                <h3 className="subhead">Demo parceiro (~26s)</h3>
+                <p className="section-intro tight">
+                  Login → inbox → aceitar pedido → locais e quadras.
+                </p>
+                <div className="demo-stage">
+                  <video
+                    controls
+                    playsInline
+                    preload="metadata"
+                    poster="/ludi-partner-demo-still.png"
+                    aria-label="Demo do painel parceiro LUDI"
+                  >
+                    <source src="/ludi-partner-demo.mp4" type="video/mp4" />
+                    Seu navegador não reproduz vídeo HTML5.
+                  </video>
+                </div>
+              </div>
             </div>
 
             <div className="how-grid">
               <div className="how-block">
                 <h3>Cliente (jogador)</h3>
                 <p>
-                  No app Expo: login → Esportes / Mapa → detalhe do venue →
-                  solicitar reserva → Histórico → Pix stub quando o parceiro
-                  aceitar.
+                  App Expo dual-role. Conta de seed no README do repositório
+                  (seção seed / jogador).
                 </p>
-                <div className="creds">
-                  CPF: <code>39053344705</code>
-                  <br />
-                  Senha: <code>ludi123</code>
-                  <br />
-                  E-mail: <code>jogador@ludi.app</code>
-                </div>
                 <p className="note">
-                  Expo <strong>não</strong> sobe no Try Live atual — só API +
-                  partner-web. Localmente: <code>npm run dev -w @ludi/mobile</code>.
+                  Expo <strong>não</strong> sobe no Try Live atual. Localmente:{' '}
+                  <code>npm run dev -w @ludi/mobile</code> (web:{' '}
+                  <code>npx expo start --web</code>).
                 </p>
               </div>
 
@@ -254,7 +270,7 @@ export default function OverviewPage() {
                 <h3>Parceiro + Try Live</h3>
                 <p>
                   Stack demo com API <code>:3000</code> e partner-web{' '}
-                  <code>:3001</code>:
+                  <code>:3001</code>. Conta de seed no README (parceiro).
                 </p>
                 <p>
                   <a
@@ -266,13 +282,6 @@ export default function OverviewPage() {
                     Abrir Try Live
                   </a>
                 </p>
-                <div className="creds">
-                  CPF: <code>52998224725</code>
-                  <br />
-                  Senha: <code>ludi123</code>
-                  <br />
-                  E-mail: <code>parceiro@planetball.com.br</code>
-                </div>
                 <ul>
                   <li>
                     Código:{' '}
