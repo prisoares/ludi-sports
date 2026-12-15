@@ -6,12 +6,14 @@ import {
   FlatList,
   Pressable,
   ActivityIndicator,
+  Image,
   RefreshControl,
 } from 'react-native';
 import { useFocusEffect, useNavigation } from '@react-navigation/native';
 import { NativeStackNavigationProp } from '@react-navigation/native-stack';
+import { Ionicons } from '@expo/vector-icons';
 import { api, Sport, Venue } from '../api/client';
-import { colors } from '../theme';
+import { colors, radii, sportImages } from '../theme';
 import type { RootStackParamList } from '../navigation/types';
 
 export function SportsScreen() {
@@ -22,25 +24,23 @@ export function SportsScreen() {
   const [venues, setVenues] = useState<Venue[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const [mode, setMode] = useState<'grid' | 'venues'>('grid');
 
   const loadSports = useCallback(async () => {
     setError(null);
     try {
       const data = await api.sports();
       setSports(data);
-      if (!selected && data[0]) {
-        setSelected(data[0].slug);
-        setVenues(await api.venues(data[0].slug));
-      }
     } catch (e) {
       setError((e as Error).message);
     } finally {
       setLoading(false);
     }
-  }, [selected]);
+  }, []);
 
   const pickSport = async (slug: string) => {
     setSelected(slug);
+    setMode('venues');
     try {
       setVenues(await api.venues(slug));
     } catch (e) {
@@ -62,64 +62,87 @@ export function SportsScreen() {
     );
   }
 
+  if (mode === 'venues') {
+    const sportName =
+      sports.find((s) => s.slug === selected)?.name ?? 'Esportes';
+    return (
+      <View style={styles.root}>
+        <View style={styles.topBar}>
+          <Pressable
+            hitSlop={12}
+            onPress={() => {
+              setMode('grid');
+              setSelected(null);
+            }}
+          >
+            <Ionicons name="arrow-back" size={24} color={colors.ink} />
+          </Pressable>
+          <Text style={styles.topTitle}>{sportName}</Text>
+          <View style={{ width: 24 }} />
+        </View>
+        {error ? <Text style={styles.error}>{error}</Text> : null}
+        <FlatList
+          data={venues}
+          keyExtractor={(v) => v.id}
+          refreshControl={
+            <RefreshControl
+              refreshing={false}
+              onRefresh={() => selected && void pickSport(selected)}
+            />
+          }
+          contentContainerStyle={{ padding: 20, gap: 12, paddingBottom: 40 }}
+          ListEmptyComponent={
+            <Text style={styles.empty}>Nenhum local para este esporte.</Text>
+          }
+          renderItem={({ item }) => (
+            <Pressable
+              style={styles.venueCard}
+              onPress={() =>
+                navigation.navigate('VenueDetail', { slug: item.slug })
+              }
+            >
+              <Text style={styles.venueTitle}>{item.name}</Text>
+              <Text style={styles.venueMeta}>
+                {item.neighborhood} · a partir de R${' '}
+                {(item.minPriceCents / 100).toFixed(0)}
+              </Text>
+              <Text style={styles.venueAddr}>{item.address}</Text>
+            </Pressable>
+          )}
+        />
+      </View>
+    );
+  }
+
   return (
     <View style={styles.root}>
-      <Text style={styles.title}>Esportes</Text>
-      <Text style={styles.subtitle}>Lista da API · Porto Alegre</Text>
+      <View style={styles.topBar}>
+        <View style={{ width: 24 }} />
+        <Text style={styles.topTitle}>Todos os esportes</Text>
+        <Pressable hitSlop={12}>
+          <Text style={styles.filter}>Filtro</Text>
+        </Pressable>
+      </View>
       {error ? <Text style={styles.error}>{error}</Text> : null}
-
       <FlatList
-        horizontal
         data={sports}
         keyExtractor={(s) => s.id}
-        showsHorizontalScrollIndicator={false}
-        contentContainerStyle={{ gap: 8, paddingBottom: 12 }}
+        numColumns={2}
+        columnWrapperStyle={{ gap: 16, paddingHorizontal: 20 }}
+        contentContainerStyle={{ gap: 20, paddingVertical: 16, paddingBottom: 40 }}
         renderItem={({ item }) => (
           <Pressable
-            style={[
-              styles.chip,
-              selected === item.slug && styles.chipActive,
-            ]}
+            style={styles.gridItem}
             onPress={() => void pickSport(item.slug)}
           >
-            <Text
-              style={[
-                styles.chipText,
-                selected === item.slug && styles.chipTextActive,
-              ]}
-            >
-              {item.name}
-            </Text>
-          </Pressable>
-        )}
-      />
-
-      <FlatList
-        data={venues}
-        keyExtractor={(v) => v.id}
-        refreshControl={
-          <RefreshControl
-            refreshing={false}
-            onRefresh={() => selected && void pickSport(selected)}
-          />
-        }
-        contentContainerStyle={{ gap: 10, paddingBottom: 40 }}
-        ListEmptyComponent={
-          <Text style={styles.empty}>Nenhum local para este esporte.</Text>
-        }
-        renderItem={({ item }) => (
-          <Pressable
-            style={styles.card}
-            onPress={() =>
-              navigation.navigate('VenueDetail', { slug: item.slug })
-            }
-          >
-            <Text style={styles.cardTitle}>{item.name}</Text>
-            <Text style={styles.cardMeta}>
-              {item.neighborhood} · a partir de R${' '}
-              {(item.minPriceCents / 100).toFixed(0)}
-            </Text>
-            <Text style={styles.cardAddr}>{item.address}</Text>
+            <Image
+              source={
+                sportImages[item.slug] ??
+                require('../../assets/figma/sport-fut-society.png')
+              }
+              style={styles.gridImg}
+            />
+            <Text style={styles.gridLabel}>{item.name}</Text>
           </Pressable>
         )}
       />
@@ -128,31 +151,43 @@ export function SportsScreen() {
 }
 
 const styles = StyleSheet.create({
-  root: { flex: 1, backgroundColor: colors.sand, padding: 20, paddingTop: 56 },
+  root: { flex: 1, backgroundColor: colors.white, paddingTop: 52 },
   center: { flex: 1, alignItems: 'center', justifyContent: 'center' },
-  title: { fontSize: 28, fontWeight: '800', color: colors.ink },
-  subtitle: { marginTop: 6, marginBottom: 16, color: colors.muted },
-  error: { color: '#B91C1C', marginBottom: 8 },
-  chip: {
-    paddingHorizontal: 14,
-    paddingVertical: 10,
-    borderRadius: 12,
-    backgroundColor: colors.white,
-    borderWidth: 1,
-    borderColor: colors.border,
+  topBar: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    paddingHorizontal: 20,
+    marginBottom: 8,
   },
-  chipActive: { backgroundColor: colors.teal, borderColor: colors.teal },
-  chipText: { color: colors.navy, fontWeight: '600', fontSize: 13 },
-  chipTextActive: { color: colors.white },
-  card: {
+  topTitle: { fontSize: 18, fontWeight: '800', color: colors.ink },
+  filter: { color: colors.sky, fontWeight: '600' },
+  error: { color: colors.danger, marginHorizontal: 20, marginBottom: 8 },
+  gridItem: { flex: 1, alignItems: 'center', marginBottom: 4 },
+  gridImg: {
+    width: '100%',
+    aspectRatio: 1,
+    borderRadius: 22,
+    maxWidth: 160,
+    resizeMode: 'cover',
+    backgroundColor: colors.chipBg,
+  },
+  gridLabel: {
+    marginTop: 10,
+    fontWeight: '700',
+    fontSize: 14,
+    color: colors.ink,
+    textAlign: 'center',
+  },
+  venueCard: {
     backgroundColor: colors.white,
-    borderRadius: 14,
+    borderRadius: radii.lg,
     borderWidth: 1,
     borderColor: colors.border,
     padding: 16,
   },
-  cardTitle: { fontSize: 17, fontWeight: '700', color: colors.navy },
-  cardMeta: { marginTop: 4, color: colors.tealDark, fontWeight: '600' },
-  cardAddr: { marginTop: 4, color: colors.muted, fontSize: 13 },
+  venueTitle: { fontSize: 17, fontWeight: '700', color: colors.ink },
+  venueMeta: { marginTop: 4, color: colors.tealDark, fontWeight: '600' },
+  venueAddr: { marginTop: 4, color: colors.muted, fontSize: 13 },
   empty: { color: colors.muted, marginTop: 24, textAlign: 'center' },
 });

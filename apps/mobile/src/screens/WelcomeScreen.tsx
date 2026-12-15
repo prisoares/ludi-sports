@@ -5,118 +5,90 @@ import {
   StyleSheet,
   Pressable,
   StatusBar,
-  Dimensions,
+  Image,
+  SafeAreaView,
 } from 'react-native';
-import { LinearGradient } from 'expo-linear-gradient';
 import { NativeStackScreenProps } from '@react-navigation/native-stack';
 import { brand, colors } from '../theme';
+import { BrandWordmark, GradientButton } from '../components/ui';
 import type { RootStackParamList } from '../navigation/types';
 
 type Props = NativeStackScreenProps<RootStackParamList, 'Welcome'>;
 
-const { height } = Dimensions.get('window');
-
 export function WelcomeScreen({ navigation }: Props) {
   return (
-    <View style={styles.root}>
-      <StatusBar barStyle="light-content" />
-      <LinearGradient
-        colors={[colors.teal, colors.blue, colors.navy]}
-        start={{ x: 0, y: 0 }}
-        end={{ x: 1, y: 1 }}
-        style={StyleSheet.absoluteFill}
-      />
-      <View style={styles.heroPlane} />
+    <SafeAreaView style={styles.root}>
+      <StatusBar barStyle="dark-content" />
       <View style={styles.content}>
-        <Text style={styles.brand}>{brand.name}</Text>
-        <Text style={styles.tagline}>{brand.tagline}</Text>
-        <Text style={styles.city}>Porto Alegre · RS</Text>
+        <BrandWordmark size={40} />
 
-        <View style={styles.actions}>
-          <Pressable
-            style={({ pressed }) => [styles.primaryBtn, pressed && styles.pressed]}
-            onPress={() => navigation.navigate('CreateAccount')}
-          >
-            <Text style={styles.primaryText}>Criar conta</Text>
-          </Pressable>
-          <Pressable
-            style={({ pressed }) => [styles.secondaryBtn, pressed && styles.pressed]}
-            onPress={() => navigation.navigate('Login')}
-          >
-            <Text style={styles.secondaryText}>Fazer login</Text>
-          </Pressable>
-        </View>
+        <Image
+          source={require('../../assets/figma/welcome-court.png')}
+          style={styles.hero}
+          resizeMode="contain"
+        />
+
+        <Text style={styles.headline}>{brand.tagline}</Text>
+
+        <GradientButton
+          label="Criar conta"
+          onPress={() => navigation.navigate('CreateAccount')}
+          style={styles.cta}
+        />
+
+        <Pressable
+          onPress={() => navigation.navigate('Login')}
+          style={styles.loginRow}
+        >
+          <Text style={styles.loginMuted}>Já tem uma? </Text>
+          <Text style={styles.loginLink}>Fazer login</Text>
+        </Pressable>
       </View>
-    </View>
+    </SafeAreaView>
   );
 }
 
 const styles = StyleSheet.create({
   root: {
     flex: 1,
-  },
-  heroPlane: {
-    position: 'absolute',
-    left: 0,
-    right: 0,
-    top: height * 0.12,
-    height: height * 0.42,
-    backgroundColor: 'rgba(255,255,255,0.08)',
-    transform: [{ skewY: '-6deg' }],
+    backgroundColor: colors.white,
   },
   content: {
     flex: 1,
-    justifyContent: 'flex-end',
     paddingHorizontal: 28,
-    paddingBottom: 56,
+    paddingTop: 24,
+    paddingBottom: 40,
+    alignItems: 'center',
+    justifyContent: 'space-between',
   },
-  brand: {
-    fontSize: 64,
+  hero: {
+    width: '88%',
+    aspectRatio: 1,
+    maxHeight: 320,
+  },
+  headline: {
+    fontSize: 28,
+    lineHeight: 34,
     fontWeight: '800',
-    color: colors.white,
-    letterSpacing: 2,
+    color: colors.ink,
+    textAlign: 'center',
+    paddingHorizontal: 8,
   },
-  tagline: {
-    marginTop: 12,
-    fontSize: 20,
-    lineHeight: 28,
-    color: colors.white,
-    maxWidth: 300,
-    fontWeight: '500',
+  cta: {
+    alignSelf: 'stretch',
   },
-  city: {
-    marginTop: 10,
-    fontSize: 14,
-    color: 'rgba(255,255,255,0.75)',
-  },
-  actions: {
-    marginTop: 36,
-    gap: 12,
-  },
-  primaryBtn: {
-    backgroundColor: colors.white,
-    paddingVertical: 16,
-    borderRadius: 14,
+  loginRow: {
+    flexDirection: 'row',
     alignItems: 'center',
+    marginTop: 4,
   },
-  primaryText: {
-    color: colors.navy,
-    fontSize: 17,
-    fontWeight: '700',
+  loginMuted: {
+    color: colors.ink,
+    fontSize: 15,
   },
-  secondaryBtn: {
-    borderWidth: 1.5,
-    borderColor: 'rgba(255,255,255,0.7)',
-    paddingVertical: 16,
-    borderRadius: 14,
-    alignItems: 'center',
-  },
-  secondaryText: {
-    color: colors.white,
-    fontSize: 17,
+  loginLink: {
+    color: colors.sky,
+    fontSize: 15,
     fontWeight: '600',
-  },
-  pressed: {
-    opacity: 0.85,
   },
 });

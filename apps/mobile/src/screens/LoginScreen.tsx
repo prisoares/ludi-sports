@@ -6,12 +6,15 @@ import {
   Pressable,
   TextInput,
   SafeAreaView,
-  ActivityIndicator,
   Alert,
+  KeyboardAvoidingView,
+  Platform,
+  ScrollView,
 } from 'react-native';
 import { NativeStackScreenProps } from '@react-navigation/native-stack';
 import { useAuth } from '../context/AuthContext';
-import { colors } from '../theme';
+import { colors, radii } from '../theme';
+import { BrandWordmark, GradientButton } from '../components/ui';
 import type { RootStackParamList } from '../navigation/types';
 
 type Props = NativeStackScreenProps<RootStackParamList, 'Login'>;
@@ -36,71 +39,98 @@ export function LoginScreen({ navigation }: Props) {
 
   return (
     <SafeAreaView style={styles.root}>
-      <Pressable onPress={() => navigation.goBack()}>
-        <Text style={styles.back}>← Voltar</Text>
-      </Pressable>
-      <Text style={styles.title}>Fazer login</Text>
-      <Text style={styles.subtitle}>CPF + senha (JWT)</Text>
-
-      <TextInput
-        style={styles.input}
-        placeholder="CPF"
-        placeholderTextColor={colors.muted}
-        keyboardType="number-pad"
-        value={cpf}
-        onChangeText={setCpf}
-      />
-      <TextInput
-        style={styles.input}
-        placeholder="Senha"
-        placeholderTextColor={colors.muted}
-        secureTextEntry
-        value={password}
-        onChangeText={setPassword}
-      />
-
-      <Pressable
-        style={[styles.btn, busy && { opacity: 0.6 }]}
-        disabled={busy}
-        onPress={() => void submit()}
+      <KeyboardAvoidingView
+        style={{ flex: 1 }}
+        behavior={Platform.OS === 'ios' ? 'padding' : undefined}
       >
-        {busy ? (
-          <ActivityIndicator color={colors.white} />
-        ) : (
-          <Text style={styles.btnText}>Entrar</Text>
-        )}
-      </Pressable>
+        <ScrollView
+          contentContainerStyle={styles.content}
+          keyboardShouldPersistTaps="handled"
+        >
+          <BrandWordmark size={34} />
 
-      <Text style={styles.hint}>
-        Demo jogador: 39053344705 / ludi123{'\n'}
-        Demo parceiro: 52998224725 / ludi123
-      </Text>
+          <View style={styles.form}>
+            <Text style={styles.label}>CPF</Text>
+            <TextInput
+              style={styles.input}
+              placeholder="00000000000"
+              placeholderTextColor={colors.muted}
+              keyboardType="number-pad"
+              value={cpf}
+              onChangeText={setCpf}
+            />
+
+            <Text style={styles.label}>Senha</Text>
+            <TextInput
+              style={styles.input}
+              placeholder="••••••••"
+              placeholderTextColor={colors.muted}
+              secureTextEntry
+              value={password}
+              onChangeText={setPassword}
+            />
+
+            <Pressable>
+              <Text style={styles.forgot}>Esqueci minha senha</Text>
+            </Pressable>
+
+            <GradientButton
+              label="Continue"
+              onPress={() => void submit()}
+              busy={busy}
+              style={{ marginTop: 20 }}
+            />
+          </View>
+
+          <Pressable onPress={() => navigation.navigate('CreateAccount')}>
+            <Text style={styles.create}>
+              Não tem conta? <Text style={styles.createLink}>Criar conta</Text>
+            </Text>
+          </Pressable>
+        </ScrollView>
+      </KeyboardAvoidingView>
     </SafeAreaView>
   );
 }
 
 const styles = StyleSheet.create({
-  root: { flex: 1, backgroundColor: colors.sand, padding: 24 },
-  back: { color: colors.tealDark, fontWeight: '600', marginBottom: 16 },
-  title: { fontSize: 28, fontWeight: '800', color: colors.ink },
-  subtitle: { marginTop: 8, marginBottom: 24, color: colors.muted },
+  root: { flex: 1, backgroundColor: colors.white },
+  content: {
+    flexGrow: 1,
+    paddingHorizontal: 28,
+    paddingTop: 28,
+    paddingBottom: 40,
+  },
+  form: { marginTop: 40 },
+  label: {
+    fontSize: 16,
+    fontWeight: '700',
+    color: colors.ink,
+    marginBottom: 8,
+    marginTop: 12,
+  },
   input: {
-    backgroundColor: colors.white,
     borderWidth: 1,
     borderColor: colors.border,
-    borderRadius: 12,
-    paddingHorizontal: 14,
+    borderRadius: radii.md,
+    paddingHorizontal: 16,
     paddingVertical: 14,
-    marginBottom: 12,
+    fontSize: 16,
     color: colors.ink,
+    backgroundColor: colors.white,
   },
-  btn: {
-    marginTop: 8,
-    backgroundColor: colors.teal,
-    borderRadius: 14,
-    paddingVertical: 16,
-    alignItems: 'center',
+  forgot: {
+    marginTop: 12,
+    color: colors.sky,
+    fontWeight: '600',
+    fontSize: 14,
   },
-  btnText: { color: colors.white, fontWeight: '700', fontSize: 16 },
-  hint: { marginTop: 20, color: colors.muted, fontSize: 13, lineHeight: 20 },
+  create: {
+    marginTop: 'auto',
+    paddingTop: 32,
+    textAlign: 'center',
+    color: colors.ink,
+    fontSize: 15,
+  },
+  createLink: { color: colors.sky, fontWeight: '700' },
 });
