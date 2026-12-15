@@ -146,7 +146,7 @@ export function RegisterFormScreen({ navigation, route }: FormProps) {
 }
 
 const styles = StyleSheet.create({
-  root: { flex: 1, backgroundColor: colors.sand },
+  root: { flex: 1, backgroundColor: colors.white },
   header: { padding: 24, gap: 8 },
   back: { color: colors.tealDark, fontWeight: '600', marginBottom: 8 },
   title: { fontSize: 28, fontWeight: '800', color: colors.ink },

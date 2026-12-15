@@ -10,11 +10,12 @@ import {
 } from 'react-native';
 import { useFocusEffect, useNavigation } from '@react-navigation/native';
 import { NativeStackNavigationProp } from '@react-navigation/native-stack';
+import { Ionicons } from '@expo/vector-icons';
 import { api, Venue } from '../api/client';
-import { colors } from '../theme';
+import { colors, radii } from '../theme';
+import { BrandMark } from '../components/ui';
 import type { RootStackParamList } from '../navigation/types';
 
-/** Basic list-on-map with lat/lng markers (mock coords from seed when no Google key). */
 export function MapScreen() {
   const navigation =
     useNavigation<NativeStackNavigationProp<RootStackParamList>>();
@@ -47,28 +48,47 @@ export function MapScreen() {
 
   return (
     <View style={styles.root}>
-      <Text style={styles.title}>Mapa</Text>
-      <Text style={styles.subtitle}>
-        Pins POA (lat/lng) · Google Maps quando houver API key
-      </Text>
-      <View style={styles.mapPlane}>
-        <Text style={styles.mapHint}>Porto Alegre · centro -30.03, -51.22</Text>
-        {venues.map((v) => (
-          <View key={v.id} style={styles.pin}>
-            <Text style={styles.pinDot}>●</Text>
-            <Text style={styles.pinLabel}>
-              {v.name} ({v.lat.toFixed(3)}, {v.lng.toFixed(3)})
-            </Text>
-          </View>
-        ))}
+      <View style={styles.header}>
+        <Pressable hitSlop={12}>
+          <Ionicons name="notifications-outline" size={24} color={colors.ink} />
+        </Pressable>
+        <BrandMark size={40} />
+        <Pressable hitSlop={12}>
+          <Ionicons name="search-outline" size={24} color={colors.ink} />
+        </Pressable>
       </View>
+
+      <View style={styles.mapPlane}>
+        <Text style={styles.mapHint}>Porto Alegre</Text>
+        {venues.map((v, i) => {
+          const left = 18 + ((i * 37) % 60);
+          const top = 28 + ((i * 29) % 50);
+          return (
+            <Pressable
+              key={v.id}
+              style={[styles.pin, { left: `${left}%`, top: `${top}%` }]}
+              onPress={() =>
+                navigation.navigate('VenueDetail', { slug: v.slug })
+              }
+            >
+              <Ionicons name="location-sharp" size={28} color={colors.teal} />
+              <View style={styles.pinBubble}>
+                <Text style={styles.pinLabel} numberOfLines={1}>
+                  {v.name}
+                </Text>
+              </View>
+            </Pressable>
+          );
+        })}
+      </View>
+
       <FlatList
         data={venues}
         keyExtractor={(v) => v.id}
         refreshControl={
           <RefreshControl refreshing={false} onRefresh={load} />
         }
-        contentContainerStyle={{ gap: 8, paddingBottom: 40 }}
+        contentContainerStyle={{ gap: 8, padding: 16, paddingBottom: 40 }}
         renderItem={({ item }) => (
           <Pressable
             style={styles.row}
@@ -86,28 +106,55 @@ export function MapScreen() {
 }
 
 const styles = StyleSheet.create({
-  root: { flex: 1, backgroundColor: colors.sand, padding: 20, paddingTop: 56 },
+  root: { flex: 1, backgroundColor: colors.white, paddingTop: 52 },
   center: { flex: 1, alignItems: 'center', justifyContent: 'center' },
-  title: { fontSize: 28, fontWeight: '800', color: colors.ink },
-  subtitle: { marginTop: 6, marginBottom: 12, color: colors.muted },
-  mapPlane: {
-    backgroundColor: '#CCFBF1',
-    borderRadius: 16,
-    padding: 14,
-    marginBottom: 16,
-    minHeight: 160,
+  header: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    paddingHorizontal: 20,
+    marginBottom: 8,
   },
-  mapHint: { color: colors.navy, fontWeight: '600', marginBottom: 8 },
-  pin: { flexDirection: 'row', alignItems: 'center', gap: 6, marginBottom: 4 },
-  pinDot: { color: '#B91C1C', fontSize: 12 },
-  pinLabel: { color: colors.ink, fontSize: 12 },
+  mapPlane: {
+    marginHorizontal: 16,
+    height: 220,
+    borderRadius: radii.lg,
+    backgroundColor: '#E8F0E9',
+    overflow: 'hidden',
+    position: 'relative',
+    borderWidth: 1,
+    borderColor: colors.border,
+  },
+  mapHint: {
+    position: 'absolute',
+    top: 12,
+    left: 12,
+    color: colors.navy,
+    fontWeight: '700',
+    fontSize: 12,
+  },
+  pin: {
+    position: 'absolute',
+    alignItems: 'center',
+  },
+  pinBubble: {
+    backgroundColor: colors.white,
+    borderRadius: radii.pill,
+    paddingHorizontal: 8,
+    paddingVertical: 3,
+    marginTop: -4,
+    maxWidth: 100,
+    borderWidth: 1,
+    borderColor: colors.border,
+  },
+  pinLabel: { fontSize: 10, fontWeight: '700', color: colors.ink },
   row: {
     backgroundColor: colors.white,
-    borderRadius: 12,
+    borderRadius: radii.md,
     borderWidth: 1,
     borderColor: colors.border,
     padding: 14,
   },
-  rowTitle: { fontWeight: '700', color: colors.navy },
+  rowTitle: { fontWeight: '700', color: colors.ink },
   rowMeta: { marginTop: 2, color: colors.muted, fontSize: 13 },
 });
