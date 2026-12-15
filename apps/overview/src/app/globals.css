@@ -276,6 +276,107 @@ section h2 {
   font-weight: 600;
 }
 
+/* —— Roles (cliente / parceiro) —— */
+.roles {
+  display: grid;
+  gap: 1.5rem;
+}
+
+@media (min-width: 760px) {
+  .roles {
+    grid-template-columns: 1fr 1fr;
+    gap: 2rem;
+  }
+}
+
+.role {
+  padding: 1.35rem 0 0;
+  border-top: 2px solid var(--accent);
+  animation: rise 0.7s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.role:nth-child(2) {
+  animation-delay: 0.1s;
+  border-top-color: var(--warm);
+}
+
+.role-eyebrow {
+  margin: 0 0 0.35rem;
+  font-family: var(--font-display), sans-serif;
+  font-weight: 600;
+  font-size: 0.8rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--accent);
+}
+
+.role:nth-child(2) .role-eyebrow {
+  color: var(--warm);
+}
+
+.role h3 {
+  font-family: var(--font-display), Impact, sans-serif;
+  font-weight: 600;
+  font-size: 1.55rem;
+  letter-spacing: 0.02em;
+  margin: 0 0 0.55rem;
+}
+
+.role > p {
+  margin: 0 0 1rem;
+  color: var(--muted);
+  line-height: 1.55;
+}
+
+.role ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  gap: 0.55rem;
+}
+
+.role li {
+  position: relative;
+  padding-left: 1.15rem;
+  color: var(--muted);
+  line-height: 1.45;
+  font-size: 0.98rem;
+}
+
+.role li::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 0.55rem;
+  width: 0.4rem;
+  height: 0.4rem;
+  background: var(--accent);
+  border-radius: 1px;
+}
+
+.role:nth-child(2) li::before {
+  background: var(--warm);
+}
+
+.role-where {
+  margin: 1.15rem 0 0 !important;
+  font-size: 0.9rem;
+  color: var(--muted);
+}
+
+.subhead {
+  font-family: var(--font-display), Impact, sans-serif;
+  font-weight: 600;
+  font-size: 1.35rem;
+  letter-spacing: 0.03em;
+  margin: 0 0 0.4rem;
+}
+
+.section-intro.tight {
+  margin-bottom: 1rem;
+}
+
 /* —— Stack —— */
 .stack-list {
   list-style: none;

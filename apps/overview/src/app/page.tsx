@@ -18,15 +18,15 @@ export default function OverviewPage() {
           <p className="brand">LUDI</p>
           <h1>Reserva de quadras, do lado do jogador e do parceiro</h1>
           <p className="lede">
-            Marketplace brasileiro (MVP em Porto Alegre) — um resumo direto do
-            que já existe e como experimentar.
+            Marketplace brasileiro (MVP em Porto Alegre) — resumo do que já
+            existe nos dois papéis e como experimentar.
           </p>
           <div className="cta-row">
-            <a className="btn btn-primary" href="#como-usar">
-              Ver o demo
+            <a className="btn btn-primary" href="#visoes">
+              Ver as duas visões
             </a>
-            <a className="btn btn-ghost" href={TRY_LIVE} target="_blank" rel="noreferrer">
-              Abrir Try Live
+            <a className="btn btn-ghost" href="#como-usar">
+              Como experimentar
             </a>
           </div>
         </div>
@@ -45,12 +45,66 @@ export default function OverviewPage() {
                 <strong>Porto Alegre</strong>.
               </p>
               <p>
-                Há dois papéis na mesma conta: <strong>Usuário</strong> (quem
-                joga e reserva) e <strong>Parceiro</strong> (quem gerencia o
-                local, as quadras e as solicitações). O fluxo típico: escolher
+                A mesma conta serve os dois lados: <strong>cliente
+                (jogador)</strong> reserva e paga; <strong>parceiro</strong>{' '}
+                gerencia local, quadras e pedidos. Fluxo típico: escolher
                 horário → pedido → parceiro aceita em até 15 minutos →
                 pagamento Pix.
               </p>
+            </div>
+          </div>
+        </section>
+
+        <section id="visoes" aria-labelledby="visoes-title">
+          <div className="wrap">
+            <p className="section-label">Dois papéis</p>
+            <h2 id="visoes-title">Visão do cliente e do parceiro</h2>
+            <p className="section-intro">
+              O MVP cobre os dois lados. O app Expo é dual-role; o painel
+              web é focado no parceiro no desktop.
+            </p>
+
+            <div className="roles">
+              <article className="role">
+                <p className="role-eyebrow">Cliente · jogador</p>
+                <h3>App Expo</h3>
+                <p>
+                  Onde o jogador descobre quadras em POA, pede horário e
+                  acompanha o pagamento.
+                </p>
+                <ul>
+                  <li>Login / cadastro com CPF</li>
+                  <li>Início com próximas reservas e alertas</li>
+                  <li>Esportes → lista de venues (distância / preço)</li>
+                  <li>Mapa com pins das quadras</li>
+                  <li>Detalhe do local → solicitar reserva (hold 15 min)</li>
+                  <li>Histórico + pagar Pix (stub)</li>
+                  <li>Perfil com troca de papel usuário ↔ parceiro</li>
+                </ul>
+                <p className="role-where">
+                  Código: <code>apps/mobile</code> · seed jogador abaixo
+                </p>
+              </article>
+
+              <article className="role">
+                <p className="role-eyebrow">Parceiro · gestor</p>
+                <h3>Partner-web + app</h3>
+                <p>
+                  Onde o parceiro confirma pedidos, vê GMV e cuida de locais
+                  e quadras — no desktop e também no app.
+                </p>
+                <ul>
+                  <li>Login CPF no painel Next.js</li>
+                  <li>Dashboard (venues, quadras, GMV, taxa 1%)</li>
+                  <li>Inbox: aceitar / recusar solicitações</li>
+                  <li>Locais e quadras (CRUD / agenda)</li>
+                  <li>Inbox parceiro também no Expo</li>
+                  <li>Billing estimado 1% do GMV no backend</li>
+                </ul>
+                <p className="role-where">
+                  Código: <code>apps/partner-web</code> · vídeo demo abaixo
+                </p>
+              </article>
             </div>
           </div>
         </section>
@@ -60,14 +114,14 @@ export default function OverviewPage() {
             <p className="section-label">Status</p>
             <h2 id="feito-title">O que já fizemos</h2>
             <p className="section-intro">
-              Fatias do MVP já no monorepo — auth, inventário, booking, painel
-              parceiro, app mobile e pedaços de retenção. Integrações de
-              pagamento e WhatsApp rodam em stub quando não há chaves reais.
+              Fatias do MVP no monorepo — auth, inventário, booking, painel
+              parceiro, app do cliente e pedaços de retenção. Asaas e
+              WhatsApp ficam em stub sem chaves reais.
             </p>
             <ul className="checklist">
               <li>
                 <strong>Auth com CPF</strong> — cadastro/login, JWT, conta dual
-                usuário/parceiro; validação de CPF (algoritmo + bureau stub).
+                cliente/parceiro; validação de CPF (algoritmo + bureau stub).
               </li>
               <li>
                 <strong>Inventário e locks</strong> — slots com Redis (ou
@@ -75,29 +129,30 @@ export default function OverviewPage() {
               </li>
               <li>
                 <strong>Booking hold 15 min</strong> — state machine{' '}
-                <code>requested → hold_15m → accepted → payment_pending →
-                confirmed</code> (também expired / cancelled / no_show).
+                <code>
+                  requested → hold_15m → accepted → payment_pending → confirmed
+                </code>{' '}
+                (também expired / cancelled / no_show).
               </li>
               <li>
                 <strong>Pix via Asaas (stub)</strong> — gera cobrança e
                 simula liquidação; comissão 5% no fluxo.
               </li>
               <li>
-                <strong>Partner-web (Next.js)</strong> — login, dashboard,
-                inbox aceitar/recusar, locais e quadras.
+                <strong>Cliente no Expo</strong> — esportes, mapa, detalhe,
+                solicitar reserva, histórico, pagar Pix, perfil.
               </li>
               <li>
-                <strong>App Expo</strong> — login, esportes, mapa/lista,
-                detalhe, solicitar reserva, histórico, perfil com troca de
-                papel, inbox parceiro.
+                <strong>Parceiro no Next.js</strong> — dashboard, inbox
+                aceitar/recusar, locais e quadras.
               </li>
               <li>
-                <strong>Retenção / ops no backend</strong> — chat por reserva,
-                push scaffolding, billing estimado 1% do GMV, cities.
+                <strong>Retenção / ops na API</strong> — chat por reserva,
+                push scaffolding, billing 1% GMV, cities.
               </li>
               <li>
-                <strong>Notificações WhatsApp</strong> — provedor stub
-                (360dialog) até existirem credenciais.
+                <strong>WhatsApp</strong> — provedor stub (360dialog) até
+                existirem credenciais.
               </li>
             </ul>
           </div>
@@ -108,15 +163,22 @@ export default function OverviewPage() {
             <p className="section-label">Tecnologia</p>
             <h2 id="stack-title">Stack</h2>
             <p className="section-intro">
-              Monorepo Turborepo no GitHub — front do parceiro, API, app mobile
-              e pacote compartilhado.
+              Monorepo Turborepo — app do cliente, painel do parceiro, API e
+              pacote compartilhado.
             </p>
             <ul className="stack-list">
               <li>
-                <span className="layer">Frontend</span>
+                <span className="layer">Cliente</span>
                 <p className="detail">
-                  <strong>Next.js</strong> (App Router) — painel{' '}
-                  <code>partner-web</code> para o parceiro no desktop.
+                  <strong>Expo (React Native)</strong> — app dual-role em{' '}
+                  <code>apps/mobile</code> (jogador + modo parceiro).
+                </p>
+              </li>
+              <li>
+                <span className="layer">Parceiro web</span>
+                <p className="detail">
+                  <strong>Next.js</strong> (App Router) — painel desktop em{' '}
+                  <code>apps/partner-web</code>.
                 </p>
               </li>
               <li>
@@ -129,18 +191,11 @@ export default function OverviewPage() {
                 </p>
               </li>
               <li>
-                <span className="layer">App</span>
-                <p className="detail">
-                  <strong>Expo (React Native)</strong> — binário dual-role
-                  (jogador e parceiro) em TypeScript.
-                </p>
-              </li>
-              <li>
                 <span className="layer">Integrações</span>
                 <p className="detail">
                   <strong>Asaas Pix</strong> e <strong>WhatsApp</strong>{' '}
-                  (Meta Cloud / 360dialog) — stubs no ambiente de demo; chaves
-                  reais ligam o caminho live.
+                  (Meta Cloud / 360dialog) — stubs no demo; chaves reais
+                  ligam o caminho live.
                 </p>
               </li>
             </ul>
@@ -152,10 +207,15 @@ export default function OverviewPage() {
             <p className="section-label">Experimentar</p>
             <h2 id="como-usar-title">Como ver e usar</h2>
             <p className="section-intro">
-              Vídeo curto do painel parceiro (~26s): login → inbox → aceitar
-              pedido → locais e quadras.
+              O vídeo abaixo é do <strong>parceiro</strong> (partner-web). A
+              visão do <strong>cliente</strong> vive no app Expo — ainda não
+              está no Try Live; use o seed jogador no monorepo local.
             </p>
 
+            <h3 className="subhead">Demo parceiro (vídeo)</h3>
+            <p className="section-intro tight">
+              ~26s: login → inbox → aceitar pedido → locais e quadras.
+            </p>
             <div className="demo-stage">
               <video
                 controls
@@ -171,26 +231,41 @@ export default function OverviewPage() {
 
             <div className="how-grid">
               <div className="how-block">
-                <h3>Try Live</h3>
+                <h3>Cliente (jogador)</h3>
                 <p>
-                  Há um ambiente de demo com a stack rodando (API na porta
-                  3000, partner-web na 3001). Abra o desktop do agente:
+                  No app Expo: login → Esportes / Mapa → detalhe do venue →
+                  solicitar reserva → Histórico → Pix stub quando o parceiro
+                  aceitar.
                 </p>
-                <p>
-                  <a className="btn btn-primary" href={TRY_LIVE} target="_blank" rel="noreferrer">
-                    Abrir Try Live
-                  </a>
-                </p>
+                <div className="creds">
+                  CPF: <code>39053344705</code>
+                  <br />
+                  Senha: <code>ludi123</code>
+                  <br />
+                  E-mail: <code>jogador@ludi.app</code>
+                </div>
                 <p className="note">
-                  O app mobile Expo <strong>não</strong> está no Try Live —
-                  só API + partner-web neste ambiente. Para o mobile, rode o
-                  monorepo localmente.
+                  Expo <strong>não</strong> sobe no Try Live atual — só API +
+                  partner-web. Localmente: <code>npm run dev -w @ludi/mobile</code>.
                 </p>
               </div>
 
               <div className="how-block">
-                <h3>Login de seed (parceiro)</h3>
-                <p>Conta de demonstração já no banco seed:</p>
+                <h3>Parceiro + Try Live</h3>
+                <p>
+                  Stack demo com API <code>:3000</code> e partner-web{' '}
+                  <code>:3001</code>:
+                </p>
+                <p>
+                  <a
+                    className="btn btn-primary"
+                    href={TRY_LIVE}
+                    target="_blank"
+                    rel="noreferrer"
+                  >
+                    Abrir Try Live
+                  </a>
+                </p>
                 <div className="creds">
                   CPF: <code>52998224725</code>
                   <br />
@@ -198,15 +273,16 @@ export default function OverviewPage() {
                   <br />
                   E-mail: <code>parceiro@planetball.com.br</code>
                 </div>
-                <p style={{ marginTop: '1rem' }}>
-                  Jogador seed (API / app): CPF <code>39053344705</code> /{' '}
-                  <code>ludi123</code>.
-                </p>
                 <ul>
                   <li>
-                    Código: <a href={REPO} target="_blank" rel="noreferrer">github.com/prisoares/ludi-sports</a>
+                    Código:{' '}
+                    <a href={REPO} target="_blank" rel="noreferrer">
+                      github.com/prisoares/ludi-sports
+                    </a>
                   </li>
-                  <li>Swagger da API local: <code>/docs</code> na porta 3000</li>
+                  <li>
+                    Swagger da API: <code>/docs</code> na porta 3000
+                  </li>
                 </ul>
               </div>
             </div>
@@ -223,8 +299,8 @@ export default function OverviewPage() {
                 credenciais reais (hoje são stubs).
               </li>
               <li>
-                Subir o <strong>app Expo</strong> no fluxo de demo (EAS /
-                device), além do partner-web.
+                Incluir o <strong>app Expo (cliente)</strong> no fluxo de
+                demo, além do partner-web.
               </li>
               <li>
                 <strong>Google Maps</strong> nativo no mobile e endurecer ops
